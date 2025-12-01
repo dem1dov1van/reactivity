@@ -1,0 +1,532 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Реактивность: 4 подхода</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        :root {
+            --primary: #6366f1;
+            --primary-dark: #4f46e5;
+            --secondary: #f8fafc;
+            --card-bg: #ffffff;
+            --text: #1e293b;
+            --text-light: #64748b;
+            --border: #e2e8f0;
+            --success: #10b981;
+            --shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.1), 0 10px 10px -5px rgba(0, 0, 0, 0.04);
+            --shadow-hover: 0 20px 40px -10px rgba(0, 0, 0, 0.15), 0 10px 10px -5px rgba(0, 0, 0, 0.06);
+            --radius: 16px;
+            --radius-sm: 8px;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, sans-serif;
+            background: linear-gradient(135deg, #f0f4ff 0%, #f8fafc 100%);
+            color: var(--text);
+            line-height: 1.6;
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 1920px;
+            margin: 0 auto;
+        }
+
+        header {
+            text-align: center;
+            margin-bottom: 40px;
+            padding: 30px 0;
+        }
+
+        h1 {
+            font-size: 2.8rem;
+            font-weight: 800;
+            background: linear-gradient(90deg, var(--primary), #8b5cf6);
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+            margin-bottom: 12px;
+            letter-spacing: -0.5px;
+        }
+
+        .subtitle {
+            font-size: 1.1rem;
+            color: var(--text-light);
+            max-width: 700px;
+            margin: 0 auto;
+        }
+
+        .badge {
+            display: inline-block;
+            background: linear-gradient(90deg, var(--primary), var(--primary-dark));
+            color: white;
+            padding: 6px 16px;
+            border-radius: 50px;
+            font-size: 0.85rem;
+            font-weight: 600;
+            margin-bottom: 10px;
+            box-shadow: 0 4px 12px rgba(99, 102, 241, 0.25);
+        }
+
+        .grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(630px, 1fr));
+            gap: 28px;
+            margin-bottom: 50px;
+        }
+
+        .card {
+            background: var(--card-bg);
+            border-radius: var(--radius);
+            box-shadow: var(--shadow);
+            overflow: hidden;
+            transition: all 0.3s ease;
+            height: 100%;
+            display: flex;
+            flex-direction: column;
+            border: 1px solid var(--border);
+        }
+
+        .card:hover {
+            box-shadow: var(--shadow-hover);
+        }
+
+        .card-header {
+            padding: 24px 24px 16px;
+            border-bottom: 1px solid var(--border);
+            background: linear-gradient(to right, #f8fafc, #ffffff);
+        }
+
+        .card-number {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            width: 40px;
+            height: 40px;
+            background: linear-gradient(135deg, var(--primary), var(--primary-dark));
+            color: white;
+            border-radius: 50%;
+            font-weight: 700;
+            font-size: 1.2rem;
+            margin-bottom: 16px;
+        }
+
+        .card-title {
+            font-size: 1.4rem;
+            font-weight: 700;
+            color: var(--text);
+            margin-bottom: 8px;
+        }
+
+        .card-desc {
+            color: var(--text-light);
+            font-size: 0.95rem;
+        }
+
+        .card-content {
+            padding: 24px;
+            flex-grow: 1;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .code-container {
+            background: #1e1e2e;
+            border-radius: var(--radius-sm);
+            padding: 20px;
+            font-family: 'JetBrains Mono', 'Fira Code', monospace;
+            font-size: 0.9rem;
+            line-height: 1.5;
+            overflow-x: auto;
+            margin-bottom: 24px;
+            flex-grow: 1;
+            border: 1px solid #2d3748;
+        }
+
+        .code-line {
+            color: #cbd5e0;
+            margin-bottom: 4px;
+            white-space: nowrap;
+        }
+
+        .code-container {
+            tab-size: 2;
+            -moz-tab-size: 2;
+        }
+
+        .code-line {
+            white-space: pre;
+        }
+
+        .keyword {
+            color: #f472b6;
+        }
+
+        .function {
+            color: #60a5fa;
+        }
+
+        .string {
+            color: #34d399;
+        }
+
+        .number {
+            color: #fbbf24;
+        }
+
+        .comment {
+            color: #94a3b8;
+            font-style: italic;
+        }
+
+        .controls {
+            display: flex;
+            gap: 12px;
+            margin-bottom: 20px;
+        }
+
+        .btn {
+            padding: 12px 24px;
+            border-radius: var(--radius-sm);
+            font-weight: 600;
+            font-size: 0.95rem;
+            cursor: pointer;
+            border: none;
+            transition: all 0.2s ease;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            flex: 1;
+        }
+
+        .btn-primary {
+            background: linear-gradient(90deg, var(--primary), var(--primary-dark));
+            color: white;
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 20px rgba(99, 102, 241, 0.3);
+        }
+
+        .btn-secondary {
+            background: #f1f5f9;
+            color: var(--text);
+            border: 1px solid var(--border);
+        }
+
+        .btn-secondary:hover {
+            background: #e2e8f0;
+        }
+
+        .output {
+            background: #f8fafc;
+            border-radius: var(--radius-sm);
+            padding: 20px;
+            border: 1px solid var(--border);
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 1.1rem;
+            color: var(--text);
+            min-height: 80px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .output-value {
+            font-weight: 700;
+            color: var(--primary-dark);
+            font-size: 1.4rem;
+            margin-left: 8px;
+        }
+
+        footer {
+            text-align: center;
+            padding: 30px;
+            color: var(--text-light);
+            font-size: 0.9rem;
+            border-top: 1px solid var(--border);
+            margin-top: 30px;
+        }
+
+        @media (max-width: 768px) {
+            .grid {
+                grid-template-columns: 1fr;
+            }
+            
+            h1 {
+                font-size: 2.2rem;
+            }
+            
+            .controls {
+                flex-direction: column;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="container">
+        <header>
+            <div class="badge">РАЗНООБРАЗИЕ РЕАКТИВНОСТИ</div>
+            <h1>4 способа реализации</h1>
+        </header>
+
+        <div class="grid">
+            <!-- Пример 1 -->
+            <div class="card">
+                <div class="card-header">
+                    <div class="card-number">1</div>
+                    <h2 class="card-title">Без реактивности</h2>
+                    <p class="card-desc">Прямое управление DOM без автоматических обновлений</p>
+                </div>
+                <div class="card-content">
+                    <div class="code-container">
+                        <div class="code-line"><span class="keyword">const</span> <span class="function">goReactivity</span> = () => {</div>
+                        <div class="code-line">  <span class="keyword">const</span> data = {</div>
+                        <div class="code-line">    counter: <span class="number">0</span></div>
+                        <div class="code-line">  };</div>
+                        <div class="code-line">&nbsp;</div>
+                        <div class="code-line">  <span class="keyword">const</span> inc1 = <span class="function">document.querySelector</span>(<span class="string">'#inc1'</span>);</div>
+                        <div class="code-line">  <span class="keyword">const</span> dbl1 = <span class="function">document.querySelector</span>(<span class="string">'#dbl1'</span>);</div>
+                        <div class="code-line">  <span class="keyword">const</span> res1 = <span class="function">document.querySelector</span>(<span class="string">'#res1'</span>);</div>
+                        <div class="code-line">&nbsp;</div>
+                        <div class="code-line">  <span class="keyword">const</span> <span class="function">increment1</span> = () => {</div>
+                        <div class="code-line">    data.counter++;</div>
+                        <div class="code-line">    <span class="function">updateView</span>();</div>
+                        <div class="code-line">  };</div>
+                        <div class="code-line">&nbsp;</div>
+                        <div class="code-line">  <span class="keyword">const</span> <span class="function">double1</span> = () => {</div>
+                        <div class="code-line">    data.counter = data.counter * <span class="number">2</span>;</div>
+                        <div class="code-line">    <span class="function">updateView</span>();</div>
+                        <div class="code-line">  };</div>
+                        <div class="code-line">&nbsp;</div>
+                        <div class="code-line">  <span class="keyword">const</span> <span class="function">updateView</span> = () => {</div>
+                        <div class="code-line">    res1.innerText = data.counter;</div>
+                        <div class="code-line">  };</div>
+                        <div class="code-line">&nbsp;</div>
+                        <div class="code-line">  inc1.<span class="function">addEventListener</span>(<span class="string">'click'</span>, increment1);</div>
+                        <div class="code-line">  dbl1.<span class="function">addEventListener</span>(<span class="string">'click'</span>, double1);</div>
+                        <div class="code-line">  <span class="function">updateView</span>();</div>
+                        <div class="code-line">};</div>
+                    </div>
+                    
+                    <div class="controls">
+                        <button class="btn btn-primary" id="inc1">
+                            <i class="fas fa-plus"></i> Увеличить
+                        </button>
+                        <button class="btn btn-secondary" id="dbl1">
+                            <i class="fas fa-times"></i> Удвоить
+                        </button>
+                    </div>
+                    
+                    <div class="output" id="output1">
+                        Значение: <span id="res1" class="output-value">0</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Пример 2 -->
+            <div class="card">
+                <div class="card-header">
+                    <div class="card-number">2</div>
+                    <h2 class="card-title">React-подход</h2>
+                    <p class="card-desc">Состояние и функция setState для перерисовки</p>
+                </div>
+                <div class="card-content">
+                    <div class="code-container">
+                        <div class="code-line"><span class="keyword">const</span> <span class="function">goReactivity2</span> = () => {</div>
+                            <div class="code-line">  <span class="keyword">const</span> <span class="function">useState</span> = (init) => {</div>
+                            <div class="code-line">    <span class="keyword">let</span> counter = init;</div>
+                            <div class="code-line">&nbsp;</div>
+                            <div class="code-line">    <span class="keyword">return</span> {</div>
+                            <div class="code-line">      <span class="function">getCounter</span>() {</div>
+                            <div class="code-line">        <span class="keyword">return</span> counter;</div>
+                            <div class="code-line">      },</div>
+                            <div class="code-line">      <span class="function">setCounter</span>(newVal) {</div>
+                            <div class="code-line">        counter = newVal;</div>
+                            <div class="code-line">        <span class="function">updateView</span>();</div>
+                            <div class="code-line">      }</div>
+                            <div class="code-line">    };</div>
+                            <div class="code-line">  };</div>
+                            <div class="code-line">&nbsp;</div>
+                            <div class="code-line">  <span class="keyword">const</span> { getCounter, setCounter } = <span class="function">useState</span>(<span class="number">4</span>);</div>
+                            <div class="code-line">&nbsp;</div>
+                            <div class="code-line">  <span class="keyword">const</span> inc = <span class="function">document.querySelector</span>(<span class="string">'#inc2'</span>);</div>
+                            <div class="code-line">  <span class="keyword">const</span> dbl = <span class="function">document.querySelector</span>(<span class="string">'#dbl2'</span>);</div>
+                            <div class="code-line">  <span class="keyword">const</span> res = <span class="function">document.querySelector</span>(<span class="string">'#res2'</span>);</div>
+                            <div class="code-line">&nbsp;</div>
+                            <div class="code-line">  <span class="keyword">const</span> <span class="function">increment1</span> = () => {</div>
+                            <div class="code-line">    <span class="function">setCounter</span>(<span class="function">getCounter</span>() + <span class="number">1</span>);</div>
+                            <div class="code-line">  };</div>
+                            <div class="code-line">&nbsp;</div>
+                            <div class="code-line">  <span class="keyword">const</span> <span class="function">double1</span> = () => {</div>
+                            <div class="code-line">    <span class="function">setCounter</span>(<span class="function">getCounter</span>() * <span class="number">2</span>);</div>
+                            <div class="code-line">  };</div>
+                            <div class="code-line">&nbsp;</div>
+                            <div class="code-line">  <span class="keyword">const</span> <span class="function">updateView</span> = () => {</div>
+                            <div class="code-line">    res.innerText = <span class="function">getCounter</span>();</div>
+                            <div class="code-line">  };</div>
+                            <div class="code-line">&nbsp;</div>
+                            <div class="code-line">  inc.<span class="function">addEventListener</span>(<span class="string">'click'</span>, increment1);</div>
+                            <div class="code-line">  dbl.<span class="function">addEventListener</span>(<span class="string">'click'</span>, double1);</div>
+                            <div class="code-line">  <span class="function">updateView</span>();</div>
+                            <div class="code-line">};</div>
+                    </div>
+                    
+                    <div class="controls">
+                        <button class="btn btn-primary" id="inc2">
+                            <i class="fas fa-plus"></i> Увеличить
+                        </button>
+                        <button class="btn btn-secondary" id="dbl2">
+                            <i class="fas fa-times"></i> Удвоить
+                        </button>
+                    </div>
+                    
+                    <div class="output" id="output2">
+                        Значение: <span class="output-value" id="res2">0</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Пример 3 -->
+            <div class="card">
+                <div class="card-header">
+                    <div class="card-number">3</div>
+                    <h2 class="card-title">Vue 2 подход</h2>
+                    <p class="card-desc">Object.defineProperty для отслеживания изменений</p>
+                </div>
+                <div class="card-content">
+                    <div class="code-container">
+                        <div class="code-line"><span class="keyword">const</span> <span class="function">goReactivity3</span> = () => {</div>
+                        <div class="code-line">  <span class="keyword">const</span> counterState = {</div>
+                        <div class="code-line">    _value: <span class="number">2</span>,</div>
+                        <div class="code-line">&nbsp;</div>
+                        <div class="code-line">    <span class="keyword">get</span> <span class="function">value</span>() {</div>
+                        <div class="code-line">      <span class="keyword">return</span> <span class="keyword">this</span>._value;</div>
+                        <div class="code-line">    },</div>
+                        <div class="code-line">    <span class="keyword">set</span> <span class="function">value</span>(newVal) {</div>
+                        <div class="code-line">      <span class="keyword">this</span>._value = newVal;</div>
+                        <div class="code-line">      <span class="function">updateView</span>();</div>
+                        <div class="code-line">    }</div>
+                        <div class="code-line">  };</div>
+                        <div class="code-line">&nbsp;</div>
+                        <div class="code-line">  <span class="keyword">const</span> inc = <span class="function">document.querySelector</span>(<span class="string">'#inc3'</span>);</div>
+                        <div class="code-line">  <span class="keyword">const</span> dbl = <span class="function">document.querySelector</span>(<span class="string">'#dbl3'</span>);</div>
+                        <div class="code-line">  <span class="keyword">const</span> res = <span class="function">document.querySelector</span>(<span class="string">'#res3'</span>);</div>
+                        <div class="code-line">&nbsp;</div>
+                        <div class="code-line">  <span class="keyword">const</span> <span class="function">increment1</span> = () => {</div>
+                        <div class="code-line">    counterState.value = counterState.value + <span class="number">1</span>;</div>
+                        <div class="code-line">  };</div>
+                        <div class="code-line">&nbsp;</div>
+                        <div class="code-line">  <span class="keyword">const</span> <span class="function">double1</span> = () => {</div>
+                        <div class="code-line">    counterState.value = counterState.value * <span class="number">2</span>;</div>
+                        <div class="code-line">  };</div>
+                        <div class="code-line">&nbsp;</div>
+                        <div class="code-line">  <span class="keyword">const</span> <span class="function">updateView</span> = () => {</div>
+                        <div class="code-line">    res.innerText = counterState.value;</div>
+                        <div class="code-line">  };</div>
+                        <div class="code-line">&nbsp;</div>
+                        <div class="code-line">  inc.<span class="function">addEventListener</span>(<span class="string">'click'</span>, increment1);</div>
+                        <div class="code-line">  dbl.<span class="function">addEventListener</span>(<span class="string">'click'</span>, double1);</div>
+                        <div class="code-line">  <span class="function">updateView</span>();</div>
+                        <div class="code-line">};</div>
+                    </div>
+                    
+                    <div class="controls">
+                        <button class="btn btn-primary" id="inc3">
+                            <i class="fas fa-plus"></i> Увеличить
+                        </button>
+                        <button class="btn btn-secondary" id="dbl3">
+                            <i class="fas fa-times"></i> Удвоить
+                        </button>
+                    </div>
+                    
+                    <div class="output" id="output3">
+                        Значение: <span class="output-value" id="res3">0</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Пример 4 -->
+            <div class="card">
+                <div class="card-header">
+                    <div class="card-number">4</div>
+                    <h2 class="card-title">Vue 3 подход</h2>
+                    <p class="card-desc">Proxy для перехвата операций с объектом</p>
+                </div>
+                <div class="card-content">
+                    <div class="code-container">
+                        <div class="code-line"><span class="keyword">const</span> <span class="function">goReactivity4</span> = () => {</div>
+                            <div class="code-line">  <span class="keyword">const</span> state = {</div>
+                            <div class="code-line">    counter: <span class="number">3</span></div>
+                            <div class="code-line">  };</div>
+                            <div class="code-line"></div>
+                            <div class="code-line">  <span class="keyword">const</span> <span class="function">reff</span> = (obj) => <span class="keyword">new</span> <span class="function">Proxy</span>(obj, {</div>
+                            <div class="code-line">    <span class="function">get</span>(target, prop) {</div>
+                            <div class="code-line">      <span class="keyword">return</span> target[prop];</div>
+                            <div class="code-line">    },</div>
+                            <div class="code-line">    <span class="function">set</span>(target, prop, newVal) {</div>
+                            <div class="code-line">      target[prop] = newVal;</div>
+                            <div class="code-line">      <span class="function">updateView</span>();</div>
+                            <div class="code-line">    }</div>
+                            <div class="code-line">  });</div>
+                            <div class="code-line"></div>
+                            <div class="code-line">  <span class="keyword">const</span> counterRef = <span class="function">reff</span>(state);</div>
+                            <div class="code-line"></div>
+                            <div class="code-line">  <span class="keyword">const</span> inc = <span class="function">document.querySelector</span>(<span class="string">'#inc4'</span>);</div>
+                            <div class="code-line">  <span class="keyword">const</span> dbl = <span class="function">document.querySelector</span>(<span class="string">'#dbl4'</span>);</div>
+                            <div class="code-line">  <span class="keyword">const</span> res = <span class="function">document.querySelector</span>(<span class="string">'#res4'</span>);</div>
+                            <div class="code-line"></div>
+                            <div class="code-line">  <span class="keyword">const</span> <span class="function">increment1</span> = () => {</div>
+                            <div class="code-line">    counterRef.counter = counterRef.counter + <span class="number">1</span>;</div>
+                            <div class="code-line">  };</div>
+                            <div class="code-line"></div>
+                            <div class="code-line">  <span class="keyword">const</span> <span class="function">double1</span> = () => {</div>
+                            <div class="code-line">    counterRef.counter = counterRef.counter * <span class="number">2</span>;</div>
+                            <div class="code-line">  };</div>
+                            <div class="code-line"></div>
+                            <div class="code-line">  <span class="keyword">const</span> <span class="function">updateView</span> = () => {</div>
+                            <div class="code-line">    res.innerText = counterRef.counter;</div>
+                            <div class="code-line">  };</div>
+                            <div class="code-line"></div>
+                            <div class="code-line">  inc.<span class="function">addEventListener</span>(<span class="string">'click'</span>, increment1);</div>
+                            <div class="code-line">  dbl.<span class="function">addEventListener</span>(<span class="string">'click'</span>, double1);</div>
+                            <div class="code-line">  <span class="function">updateView</span>();</div>
+                            <div class="code-line">};</div>
+                    </div>
+                    
+                    <div class="controls">
+                        <button class="btn btn-primary" id="inc4">
+                            <i class="fas fa-plus"></i> Увеличить
+                        </button>
+                        <button class="btn btn-secondary" id="dbl4">
+                            <i class="fas fa-times"></i> Удвоить
+                        </button>
+                    </div>
+                    
+                    <div class="output" id="output4">
+                        Значение: <span class="output-value" id="res4">0</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <footer>
+            <p>Нажмите кнопки, чтобы проверить работу реактивности</p>
+        </footer>
+
+        <script src="script.js" defer></script>
+    </div>
+</body>
+</html>
